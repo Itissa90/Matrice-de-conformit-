@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ratios Prudentiels — Recouvrement des Cotisations</title>
+<style>
+  :root {
+    --bleu: #0f4c81;
+    --bleu-clair: #e8f1f8;
+    --vert: #1e8e4e;
+    --rouge: #c0392b;
+    --orange: #d97a00;
+    --gris: #f5f6f8;
+    --texte: #222;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--gris);
+    color: var(--texte);
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, var(--bleu), #123a5e);
+    color: #fff;
+    padding: 24px 32px;
+  }
+  header h1 { font-size: 1.5rem; margin-bottom: 4px; }
+  header p { opacity: .85; font-size: .95rem; }
+  .layout { display: flex; min-height: calc(100vh - 110px); flex-wrap: wrap; }
+  nav {
+    background: #fff;
+    width: 280px;
+    padding: 16px 8px;
+    border-right: 1px solid #e2e5ea;
+  }
+  nav button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: none;
+    border-left: 4px solid transparent;
+    padding: 12px 14px;
+    font-size: .95rem;
+    cursor: pointer;
+    color: var(--texte);
+    border-radius: 0 8px 8px 0;
+  }
+  nav button:hover { background: var(--bleu-clair); }
+  nav button.actif {
+    background: var(--bleu-clair);
+    border-left-color: var(--bleu);
+    font-weight: 600;
+    color: var(--bleu);
+  }
+  nav .code {
+    display: inline-block;
+    background: var(--bleu);
+    color: #fff;
+    border-radius: 4px;
+    font-size: .72rem;
+    padding: 2px 7px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  main { flex: 1; padding: 28px 36px; min-width: 320px; }
+  .carte {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .carte h2 { color: var(--bleu); font-size: 1.35rem; margin-bottom: 14px; }
+  .etiquettes { margin: 10px 0 18px; }
+  .etiquettes span {
+    display: inline-block;
+    background: var(--bleu-clair);
+    color: var(--bleu);
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-size: .8rem;
+    margin-right: 8px;
+    margin-bottom: 6px;
+  }
+  .formule {
+    background: #fbfaf6;
+    border: 1px solid #ece5d3;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 18px 0;
+    text-align: center;
+    font-family: Cambria, Georgia, serif;
+  }
+  .fraction { display: inline-block; vertical-align: middle; margin: 0 6px; }
+  .fraction .haut {
+    display: block;
+    padding: 0 10px 6px;
+    border-bottom: 2px solid #444;
+    font-size: 1.02rem;
+  }
+  .fraction .bas { display: block; padding: 6px 10px 0; font-size: 1.02rem; }
+  .operateur, .norme { font-size: 1.15rem; font-weight: bold; margin: 0 8px; vertical-align: middle; }
+  .norme { color: var(--bleu); }
+  section p { line-height: 1.65; margin-bottom: 12px; }
+  section ul { margin: 0 0 12px 24px; line-height: 1.7; }
+  .calc {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    padding: 28px 32px;
+  }
+  .calc h3 { color: var(--bleu); margin-bottom: 18px; }
+  .champ { margin-bottom: 16px; }
+  .champ label { display: block; font-size: .9rem; margin-bottom: 5px; font-weight: 600; }
+  .champ input {
+    width: 100%;
+    max-width: 380px;
+    padding: 10px 12px;
+    border: 1px solid #ccd2da;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  .champ input:focus { outline: 2px solid var(--bleu); border-color: var(--bleu); }
+  .resultat {
+    margin-top: 20px;
+    padding: 18px;
+    border-radius: 10px;
+    background: var(--bleu-clair);
+    font-size: 1.05rem;
+  }
+  .resultat .valeur { font-size: 1.9rem; font-weight: 700; color: var(--bleu); }
+  .badge {
+    display: inline-block;
+    padding: 5px 16px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: .9rem;
+    margin-left: 14px;
+  }
+  .badge.ok { background: #e2f3e9; color: var(--vert); }
+  .badge.ko { background: #fdeaea; color: var(--rouge); }
+  .resultat.explication { margin-top: 10px; font-size: .88rem; color: #555; }
+  .onglets2 { margin-bottom: 16px; }
+  .onglets2 button {
+    background: var(--gris);
+    border: 1px solid #d5dae1;
+    padding: 8px 16px;
+    margin-right: 6px;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-size: .9rem;
+  }
+  .onglets2 button.actif { background: #fff; border-bottom-color: #fff; font-weight: 600; color: var(--bleu); }
+  .cache { display: none; }
+  .aide {
+    background: #fff8e6;
+    border-left: 4px solid var(--orange);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: .88rem;
+    line-height: 1.6;
+    margin: 14px 0;
+  }
+  @media (max-width: 720px) {
+    nav { width: 100%; border-right: none; border-bottom: 1px solid #e2e5ea; }
+    main { padding: 18px; }
+    .carte, .calc { padding: 20px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Ratios Prudentiels de Recouvrement des Cotisations</h1>
+  <p>Organismes de Prévoyance Sociale — Taux de recouvrement &amp; ratios prudentiels</p>
+</header>
+
+<div class="layout">
+  <nav id="menu"></nav>
+  <main id="contenu"></main>
+</div>
+
+<script>
+const RATIOS = [
+  {
+    code: "RP01",
+    titre: "Taux de recouvrement à date exigible",
+    norme: "≥ 90 %",
+    sens: "min",
+    seuil: 90,
+    periodicite: "Chaque période échue et annuellement",
+    branches: "Toutes branches confondues",
+    sources: "Balances auxiliaires cotisants ou balance de recouvrement (annexe 4), notes annexes aux états financiers (tableau de ventilation des cotisations)",
+    description: [
+      "Ce taux permet de mesurer le niveau de cotisations échues et recouvrées au titre d'une période et à la date d'exigibilité. Par exemple, les cotisations du premier trimestre échues le 15 avril de l'année.",
+      "Tout Organisme doit s'efforcer de recouvrer à l'échéance plus de 90 % des cotisations mises en recouvrement. Le respect de la norme de 90 % au minimum s'apprécie annuellement à la clôture (au 31 décembre) de l'exercice."
+    ],
+    onglets: [
+      {
+        nom: "Périodique (mensuel / trimestriel)",
+        html: `
+          <div class="champ"><label>Cotisations encaissées au cours de la période (CEt)</label><input type="number" min="0" id="rp01-ce" placeholder="Montant encaissé"></div>
+          <div class="champ"><label>Cotisations déclarées au cours de la période (CDt)</label><input type="number" min="0" id="rp01-cd" placeholder="Montant déclaré"></div>`,
+        calcul: v => v.rp01ce / v.rp01cd * 100,
+        formule: frac("Cotisations encaissées au cours de la période (CEt)", "Cotisations déclarées au cours de la période (CDt)") + op("×100") + normeSpan("≥ 90 %")
+      },
+      {
+        nom: "Annuel",
+        html: `
+          <div class="champ"><label>Somme des cotisations encaissées au titre des périodes exigibles de l'exercice (Σ CEt)</label><input type="number" min="0" id="rp01-sce" placeholder="Somme encaissée"></div>
+          <div class="champ"><label>Somme des cotisations déclarées au titre des périodes exigibles de l'exercice (Σ CDt)</label><input type="number" min="0" id="rp01-scd" placeholder="Somme déclarée"></div>`,
+        calcul: v => v.rp01sce / v.rp01scd * 100,
+        formule: frac("Somme des cotisations encaissées au titre de la période exigible", "Somme des cotisations déclarées au titre de la période exigible") + op("×100") + normeSpan("≥ 90 %") +
+          `<div class="formule" style="margin-top:10px;">Σ CEt<sub>x</sub> &nbsp;/&nbsp; Σ CDt<sub>x</sub> &nbsp;<span class="norme">≥ 90 %</span></div>`
+      }
+    ],
+    notes: [
+      "<b>t</b> représente les périodes de cotisations échues au titre de l'exercice N (décembre N−1 à novembre N et 4<sup>ème</sup> trimestre N−1 au 3<sup>ème</sup> trimestre N).",
+      "<b>x</b> représente le nombre de périodes de cotisations échues au cours de l'exercice N."
+    ]
+  },
+  {
+    code: "RP02",
+    titre: "Taux de recouvrement des cotisations sociales",
+    norme: "≥ 75 %",
+    sens: "min",
+    seuil: 75,
+    periodicite: "Fin de chaque période échue et annuellement",
+    branches: "Toutes branches confondues",
+    sources: "Balances auxiliaires cotisants ou balance de recouvrement (annexe 3), notes annexes aux états financiers (tableau de ventilation des cotisations)",
+    description: [
+      "Il permet de mesurer l'effort de recouvrement des cotisations sociales et suppose la maîtrise des effectifs de cotisants et assurés, de la gestion des appels et des déclarations reçues. Ce ratio est un indicateur sensible dans la mesure où les cotisations sociales constituent la principale ressource financière des Organismes.",
+      "L'équilibre financier des régimes dépend fortement du recouvrement des cotisations. Tout Organisme doit s'efforcer de recouvrer à l'échéance plus de 75 % des cotisations mises en recouvrement au cours de la période donnée.",
+      "Le respect de la norme de 75 % au minimum s'apprécie annuellement à la clôture de l'exercice."
+    ],
+    onglets: [
+      {
+        nom: "Calcul",
+        html: `
+          <div class="champ"><label>Cotisations encaissées au cours de la période N</label><input type="number" min="0" id="rp02-ce" placeholder="Montant encaissé"></div>
+          <div class="champ"><label>Cotisations à recouvrer au cours de la période N</label><input type="number" min="0" id="rp02-cr" placeholder="Montant à recouvrer"></div>`,
+        calcul: v => v.rp02ce / v.rp02cr * 100,
+        formule: frac("Cotisations encaissées au cours de la période N", "Cotisations à recouvrer au cours de la période N") + op("×100") + normeSpan("≥ 75 %")
+      },
+      {
+        nom: "Cotisations à recouvrer",
+        html: `
+          <div class="champ"><label>Reste à recouvrer en début de période</label><input type="number" min="0" id="rp02-rr" placeholder="Reste à recouvrer"></div>
+          <div class="champ"><label>Déclaration ou redressement (principales, majorations, pénalités de retard et frais)</label><input type="number" min="0" id="rp02-dec" placeholder="Déclarations / redressements"></div>
+          <div class="champ"><label>Remise sur créances</label><input type="number" min="0" id="rp02-rem" placeholder="Remise sur créances"></div>
+          <div class="champ"><label>Admissions en non-valeur</label><input type="number" min="0" id="rp02-anv" placeholder="Admissions en non-valeur"></div>
+          <div class="resultat" id="rp02-cr-calc">Cotisations à recouvrer = —</div>`,
+        calcul: null,
+        formule: "Cotisations à recouvrer = Reste à recouvrer en début de période + Déclaration ou redressement (principales, majorations et pénalités de retard et frais) − Remise sur créances − Admissions en non-valeur",
+        aideHtml: `Par « cotisations à recouvrer », il faut comprendre les cotisations effectivement déclarées au cours de la période et le stock d'arriérés existant en début de période (cf. annexe 4).`
+      }
+    ],
+    notes: []
+  },
+  {
+    code: "NP02",
+    titre: "Taux de déclaration des cotisations",
+    norme: "≥ 90 %",
+    sens: "min",
+    seuil: 90,
+    periodicite: "Fin de chaque période échue et annuellement",
+    branches: "Toutes branches confondues",
+    sources: "Balance des déclarations (annexe 4), notes annexes aux états financiers (tableau de ventilation des cotisations)",
+    description: [
+      "Ce ratio complète le ratio de recouvrement des cotisations. Il a pour objectif de mesurer l'exhaustivité des déclarations reçues par rapport aux déclarations attendues et d'apprécier l'efficacité des systèmes de déclarations.",
+      "Les déclarations attendues sont celles que doivent produire les cotisants ayant à charge la déclaration et le versement des cotisations à l'Organisme de Prévoyance Sociale et qui sont actifs (non radiés, non suspendus) à la fin de la période N.",
+      "Lorsque ce ratio est calculé annuellement, il faut tenir compte des périodes de cotisations effectivement échues au cours de l'exercice. Les déclarations échues au titre d'une autre période ou d'un autre exercice et régularisées au cours de la période N ou de l'exercice N ne sont pas prises en compte.",
+      "Le respect de la norme de 90 % au minimum s'apprécie annuellement à la clôture (au 31 décembre) de l'exercice."
+    ],
+    onglets: [
+      {
+        nom: "Calcul",
+        html: `
+          <div class="champ"><label>Nombre de déclarations reçues au titre de la période N</label><input type="number" min="0" id="np02-rec" placeholder="Déclarations reçues"></div>
+          <div class="champ"><label>Nombre de déclarations attendues au titre de la période N</label><input type="number" min="0" id="np02-att" placeholder="Déclarations attendues"></div>`,
+        calcul: v => v.np02rec / v.np02att * 100,
+        formule: frac("Nombre de déclarations reçues au titre de la période N", "Nombre de déclarations attendues au titre de la période N") + op("×100") + normeSpan("≥ 90 %")
+      }
+    ],
+    notes: []
+  },
+  {
+    code: "NP04",
+    titre: "Taux de dégradation du portefeuille de créances cotisants",
+    norme: "≤ 5 %",
+    sens: "max",
+    seuil: 5,
+    periodicite: "Annuellement",
+    branches: "Toutes branches confondues",
+    sources: "Balance générale, Grand-livre…",
+    description: [
+      "Il sert à apprécier la qualité des créances cotisants. Ce taux est important pour évaluer le risque financier associé au portefeuille de créances cotisants. Un taux élevé de dégradation peut indiquer des problèmes de qualité des créances, d'efficacité du système de recouvrement ; ce qui peut avoir un impact négatif sur la santé financière de l'Organisme.",
+      "À la fin de chaque exercice, le stock de créances cotisants douteuses et contentieuses doit être inférieur ou égal à 5 % du total des créances cotisants.",
+      "Par « total des créances cotisants », il faut entendre le montant total des cotisations en portefeuille non encore recouvrées y compris majorations et pénalités de retard et frais."
+    ],
+    onglets: [
+      {
+        nom: "Calcul",
+        html: `
+          <div class="champ"><label>Créances cotisations douteuses et contentieuses en fin de période</label><input type="number" min="0" id="np04-dc" placeholder="Créances douteuses et contentieuses"></div>
+          <div class="champ"><label>Total des créances cotisants en fin de période</label><input type="number" min="0" id="np04-tot" placeholder="Total des créances cotisants"></div>`,
+        calcul: v => v.np04dc / v.np04tot * 100,
+        formule: frac("Créances cotisations douteuses et contentieuses en fin de période", "Total des créances cotisants en fin de période") + op("×100") + normeSpan("≤ 5 %")
+      }
+    ],
+    notes: []
+  },
+  {
+    code: "NP05",
+    titre: "Taux d'admission en non-valeur",
+    norme: "≤ 1 %",
+    sens: "max",
+    seuil: 1,
+    periodicite: "Annuellement",
+    branches: "Toutes branches confondues",
+    sources: "Balances auxiliaires cotisants, Balance générale, Grand-livre",
+    description: [
+      "L'admission en non-valeur consiste à extraire de la comptabilité les créances relatives aux prestations et aux cotisations. Les motifs de retrait peuvent être :",
+      "<ul><li>l'insolvabilité du débiteur ;</li><li>la disparition ou le décès du débiteur ne laissant aucun actif saisissable ;</li><li>la prescription des créances ;</li><li>la liquidation des biens clôturés pour insuffisance d'actif.</li></ul>",
+      "L'admission en non-valeur est une opération strictement comptable ne supprimant pas la dette juridique. La procédure de recouvrement peut être reprise, à tout moment, en cas de modification de la situation du débiteur ou de ses héritiers. Elle doit être autorisée par le Conseil d'Administration.",
+      "Le taux d'admission en non-valeur des créances cotisants sert à apprécier la qualité desdites créances et l'efficacité du système de recouvrement des cotisations. Le Conseil d'Administration de l'Organisme de Prévoyance Sociale ne peut admettre en non-valeur plus de 1 % des créances cotisants douteuses et contentieuses au titre d'un même exercice. L'admission en non-valeur ne peut porter que sur des créances préalablement déclassées en créances douteuses ou contentieuses."
+    ],
+    onglets: [
+      {
+        nom: "Calcul",
+        html: `
+          <div class="champ"><label>Montant des cotisations admises en non-valeur</label><input type="number" min="0" id="np05-anv" placeholder="Cotisations admises en non-valeur"></div>
+          <div class="champ"><label>Montant des créances cotisants douteuses et contentieuses</label><input type="number" min="0" id="np05-cc" placeholder="Créances douteuses et contentieuses"></div>`,
+        calcul: v => v.np05anv / v.np05cc * 100,
+        formule: frac("Montant des cotisations admises en non-valeur", "Montant des créances cotisants douteuses et contentieuses") + op("×100") + normeSpan("≤ 1 %")
+      }
+    ],
+    notes: []
+  },
+  {
+    code: "NP06",
+    titre: "Taux d'alimentation des comptes individuels assurés",
+    norme: "≥ 90 %",
+    sens: "min",
+    seuil: 90,
+    periodicite: "Annuellement à la clôture de l'exercice",
+    branches: "Toutes branches confondues",
+    sources: "Application métiers (données des processus d'immatriculation et de gestion de la carrière des assurés)",
+    description: [
+      "C'est le rapport entre le nombre de comptes individuels des assurés correctement alimentés (à jour de toutes les données nécessaires à la validation des droits) et le nombre total de comptes actifs (travailleurs en activité, indépendants, économie informelle, etc.) sur une période donnée.",
+      "Cet indicateur permet d'apprécier le bon enregistrement des données sociales (salaires, périodes cotisées, affiliations, périodes assimilées, etc.), la qualité des flux d'information entre employeurs et les OPS et la capacité de l'Organisme à garantir la bonne liquidation des droits actuels et futurs des assurés.",
+      "Le taux est calculé annuellement à la clôture de l'exercice et ne peut être inférieur à 90 %. Il est déterminé sous 2 formes."
+    ],
+    onglets: [
+      {
+        nom: "Forme A",
+        html: `
+          <div class="champ"><label>Nombre de comptes individuels correctement alimentés au titre de la période N</label><input type="number" min="0" id="np06a-al" placeholder="Comptes correctement alimentés"></div>
+          <div class="champ"><label>Nombre de comptes à alimenter au titre de la période N</label><input type="number" min="0" id="np06a-tot" placeholder="Comptes à alimenter"></div>`,
+        calcul: v => v.np06aal / v.np06atot * 100,
+        formule: "Taux d'alimentation des comptes individuels A = " + frac("Nombre de comptes individuels correctement alimentés au titre de la période N", "Nombre de comptes à alimenter au titre de la période N") + op("×100") + normeSpan("≥ 90 %")
+      },
+      {
+        nom: "Forme B",
+        html: `
+          <div class="champ"><label>Nombre de comptes individuels correctement alimentés au titre de la période N</label><input type="number" min="0" id="np06b-al" placeholder="Comptes correctement alimentés"></div>
+          <div class="champ"><label>Nombre de comptes dont les déclarations ont été reçues au titre de la période N</label><input type="number" min="0" id="np06b-tot" placeholder="Comptes avec déclarations reçues"></div>`,
+        calcul: v => v.np06bal / v.np06btot * 100,
+        formule: "Taux d'alimentation des comptes individuels B = " + frac("Nombre de comptes individuels correctement alimentés au titre de la période N", "Nombre de comptes dont les déclarations ont été reçues au titre de la période N") + op("×100") + normeSpan("≥ 90 %")
+      }
+    ],
+    notes: []
+  },
+  {
+    code: "NP07",
+    titre: "Taux de contrôle des employeurs",
+    norme: "≥ 20 %",
+    sens: "min",
+    seuil: 20,
+    periodicite: "Annuellement",
+    branches: "Toutes branches confondues",
+    sources: "Balances auxiliaires cotisants, rapport de la direction en charge du recouvrement…",
+    description: [
+      "Le recouvrement des cotisations sociales est basé sur le système déclaratif (c'est l'employeur même qui détermine le montant des cotisations dues à l'Organisme). Ce système dépend alors fortement de l'exactitude et de la diligence des cotisants déclarants. Les erreurs ou les fraudes dans les déclarations peuvent entraîner des inexactitudes dans les montants collectés.",
+      "Pour minimiser ce risque, l'Organisme de Prévoyance Sociale doit mettre en place un système permettant de contrôler au moins 20 % de l'effectif du portefeuille des employeurs. La méthode de sélection dépendra de l'Organisme de Prévoyance Sociale qui devra privilégier l'approche par les risques.",
+      "Ceci permettra non seulement de détecter à temps les difficultés financières des employeurs cotisants, de prendre les dispositions adéquates et d'éviter une éventuelle prescription des cotisations mais également d'assurer l'assujettissement obligatoire des travailleurs couverts par le régime. Le taux de contrôle doit être d'au moins 20 % annuellement."
+    ],
+    onglets: [
+      {
+        nom: "Calcul",
+        html: `
+          <div class="champ"><label>Nombre d'employeurs contrôlés au titre de la période N</label><input type="number" min="0" id="np07-ctrl" placeholder="Employeurs contrôlés"></div>
+          <div class="champ"><label>Nombre d'employeurs actifs en début de période N</label><input type="number" min="0" id="np07-act" placeholder="Employeurs actifs"></div>`,
+        calcul: v => v.np07ctrl / v.np07act * 100,
+        formule: "Taux de contrôle des employeurs en N = " + frac("Nombre d'employeurs contrôlés au titre de la période N", "Nombre d'employeurs actifs en début de période N") + op("×100") + normeSpan("≥ 20 %")
+      }
+    ],
+    notes: []
+  }
+];
+
+function frac(haut, bas) {
+  return `<span class="fraction"><span class="haut">${haut}</span><span class="bas">${bas}</span></span>`;
+}
+function op(txt) { return `<span class="operateur">${txt}</span>`; }
+function normeSpan(txt) { return `<span class="norme">${txt}</span>`; }
+
+function trouverIds(liste) {
+  const v = {};
+  document.querySelectorAll("input[type=number][id]").forEach(el => { v[el.id.replace(/-/g, "")] = parseFloat(el.value); });
+  return v;
+}
+
+function calculerOnglet(idxRatio, idxOnglet) {
+  const r = RATIOS[idxRatio], o = r.onglets[idxOnglet];
+  const v = trouverIds();
+  const res = document.getElementById(`res-${idxRatio}-${idxOnglet}`);
+  if (!o.calcul) return;
+  try {
+    const t = o.calcul(v);
+    if (!isFinite(t)) throw 0;
+    const conforme = r.sens === "min" ? t >= r.seuil : t <= r.seuil;
+    res.innerHTML =
+      `<span class="valeur">${t.toLocaleString("fr-FR", {maximumFractionDigits: 2})} %</span>` +
+      `<span class="badge ${conforme ? "ok" : "ko"}">${conforme ? "✓ Conforme (norme " + r.norme + ")" : "✗ Non conforme (norme " + r.norme + ")"}</span>`;
+  } catch (e) {
+    res.innerHTML = `<span class="valeur">— %</span> <span style="font-size:.85rem;color:#777;">Renseignez tous les champs avec des valeurs valides (dénominateur ≠ 0).</span>`;
+  }
+}
+
+function afficherRatio(idx) {
+  document.querySelectorAll("#menu button").forEach((b, i) => b.classList.toggle("actif", i === idx));
+  const r = RATIOS[idx];
+  const ongletsHtml = r.onglets.map((o, j) =>
+    `<button onclick="activerOnglet(${idx}, ${j})" id="btn-tab-${idx}-${j}" class="${j === 0 ? "actif" : ""}">${o.nom}</button>`).join("");
+  const panesHtml = r.onglets.map((o, j) => `
+    <div id="pane-${idx}-${j}" class="${j === 0 ? "" : "cache"}">
+      ${o.formule ? `<div class="formule">${o.formule}</div>` : ""}
+      ${o.aideHtml ? `<div class="aide">${o.aideHtml}</div>` : ""}
+      ${o.html}
+      ${o.calcul ? `<div class="resultat" id="res-${idx}-${j}">Renseignez les champs pour calculer le taux.</div>` : ""}
+    </div>`).join("");
+
+  document.getElementById("contenu").innerHTML = `
+    <section class="carte">
+      <h2>${r.code} — ${r.titre}</h2>
+      <div class="etiquettes">
+        <span>Norme : ${r.norme}</span>
+        <span>${r.periodicite}</span>
+        <span>${r.branches}</span>
+      </div>
+      ${r.description.map(p => `<p>${p}</p>`).join("")}
+      ${r.notes.length ? `<ul>${r.notes.map(n => `<li>${n}</li>`).join("")}</ul>` : ""}
+      <p><b>Sources des données :</b> ${r.sources}</p>
+    </section>
+    <section class="calc">
+      <h3>Calculateur</h3>
+      <div class="onglets2">${ongletsHtml}</div>
+      ${panesHtml}
+    </section>`;
+
+  r.onglets.forEach((o, j) => {
+    if (!o.calcul) return;
+    document.querySelectorAll(`#pane-${idx}-${j} input`).forEach(el => {
+      el.addEventListener("input", () => calculerOnglet(idx, j));
+    });
+  });
+
+  if (r.code === "RP02") {
+    const ids = ["rp02-rr", "rp02-dec", "rp02-rem", "rp02-anv"];
+    const maj = () => {
+      const g = id => parseFloat(document.getElementById(id).value) || 0;
+      const total = g("rp02-rr") + g("rp02-dec") - g("rp02-rem") - g("rp02-anv");
+      document.getElementById("rp02-cr-calc").innerHTML =
+        `Cotisations à recouvrer = <b>${total.toLocaleString("fr-FR", {maximumFractionDigits: 2})}</b>`;
+    };
+    ids.forEach(id => document.getElementById(id).addEventListener("input", maj));
+  }
+}
+
+function activerOnglet(idx, j) {
+  RATIOS[idx].onglets.forEach((_, k) => {
+    document.getElementById(`pane-${idx}-${k}`).classList.toggle("cache", k !== j);
+    document.getElementById(`btn-tab-${idx}-${k}`).classList.toggle("actif", k === j);
+  });
+}
+
+document.getElementById("menu").innerHTML = RATIOS.map((r, i) =>
+  `<button onclick="afficherRatio(${i})"><span class="code">${r.code}</span>${r.titre}</button>`).join("");
+afficherRatio(0);
+</script>
+</body>
+</html>
